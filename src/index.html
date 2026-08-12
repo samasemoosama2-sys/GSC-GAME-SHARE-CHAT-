@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>GSC: GAME SHARE &amp; CHAT</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com;">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Tajawal:wght@400;500;700;900&family=Inter:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Language picker, shown before anything else on first launch -->
+  <div class="modal-overlay visible" id="languageOverlay">
+    <div class="modal-box lang-box">
+      <div class="logo-mark lang-logo">
+        <svg viewBox="0 0 34 34" fill="none">
+          <circle cx="17" cy="17" r="15" stroke="url(#rgbRingGrad2)" stroke-width="1.8" opacity="0.65"/>
+          <circle cx="17" cy="17" r="9" stroke="url(#rgbRingGrad2)" stroke-width="1.8" opacity="0.9"/>
+          <circle cx="17" cy="17" r="3" fill="#00FF9C"/>
+          <defs>
+            <linearGradient id="rgbRingGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF2E63"/>
+              <stop offset="35%" stop-color="#8B2FF5"/>
+              <stop offset="65%" stop-color="#2F6BFF"/>
+              <stop offset="100%" stop-color="#00E5FF"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="lang-title" id="langTitle">اختار اللغة / Choose your language</div>
+      <div class="lang-buttons">
+        <button class="lang-btn" data-lang="ar">العربية</button>
+        <button class="lang-btn" data-lang="en">English</button>
+      </div>
+      <div class="lang-hint" id="langHint">تقدر تغيّرها بعد كده / You can change this later</div>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell" style="display:none;">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 34 34" fill="none">
+            <circle cx="17" cy="17" r="15" stroke="url(#rgbRingGrad)" stroke-width="1.8" opacity="0.65"/>
+            <circle cx="17" cy="17" r="9" stroke="url(#rgbRingGrad)" stroke-width="1.8" opacity="0.9"/>
+            <circle cx="17" cy="17" r="3" fill="#00FF9C"/>
+            <defs>
+              <linearGradient id="rgbRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF2E63"/>
+                <stop offset="35%" stop-color="#8B2FF5"/>
+                <stop offset="65%" stop-color="#2F6BFF"/>
+                <stop offset="100%" stop-color="#00E5FF"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-label">GSC</div>
+      </div>
+      <button class="nav-btn active" data-screen="radar" data-i18n-title="nav_radar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-3"/></svg>
+      </button>
+      <button class="nav-btn" data-screen="chat" data-i18n-title="nav_chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <button class="nav-btn" data-screen="wallet" data-i18n-title="nav_wallet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M16 14h2"/></svg>
+      </button>
+      <div class="sidebar-spacer"></div>
+      <button class="nav-btn lang-toggle" id="langToggleBtn" title="Language / اللغة">🌐</button>
+      <div class="trial-badge" id="sidebarTrialBadge">—</div>
+    </nav>
+
+    <!-- Top bar (shared across screens) -->
+    <div class="content">
+      <div class="topbar">
+        <div class="topbar-title" id="screenTitle" data-i18n="screen_title_radar">رادار البحث المحلي</div>
+        <div class="topbar-stats">
+          <div class="stat">
+            <span class="label" data-i18n="stat_device_name">اسم الجهاز</span>
+            <span class="value mono" id="statDeviceName">—</span>
+          </div>
+          <div class="stat">
+            <span class="label" data-i18n="stat_nearby_devices">الأجهزة القريبة</span>
+            <span class="value ok mono" id="statPeerCount">0</span>
+          </div>
+          <div class="stat">
+            <span class="label" data-i18n="stat_status">الحالة</span>
+            <span class="value ok" style="display:flex; align-items:center; gap:6px;">
+              <span class="pulse-dot"></span> <span data-i18n="status_running">يعمل</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 1: RADAR -->
+      <section class="screen active" id="screen-radar">
+        <div class="main-grid">
+          <div class="radar-panel">
+            <div class="panel-title" data-i18n="radar_panel_title">رادار البحث المحلي</div>
+            <div class="radar-wrap">
+              <div class="radar-ring r1"></div>
+              <div class="radar-ring r2"></div>
+              <div class="radar-ring r3"></div>
+              <div class="radar-ring r4"></div>
+              <div class="radar-crosshair"></div>
+              <div class="radar-sweep"></div>
+              <div class="radar-core"></div>
+              <div class="radar-blips" id="radarBlips"></div>
+            </div>
+            <div class="radar-scanning-text">
+              <span data-i18n="radar_scanning">جاري البحث عن أجهزة قريبة</span>
+              <span class="dots"><span>.</span><span>.</span><span>.</span></span>
+            </div>
+          </div>
+
+          <div class="device-panel">
+            <div class="panel-title">
+              <span data-i18n="connected_devices">الأجهزة المتصلة</span>
+              <span class="count" id="deviceCount">0</span>
+            </div>
+            <div id="deviceList"><p class="empty-hint" data-i18n="empty_no_devices">لسه مفيش أجهزة ظاهرة.</p></div>
+
+            <button class="ghost-btn" id="showBlockedBtn" style="width:100%; margin-top:14px;" data-i18n="blocked_devices_btn">الأجهزة المحظورة</button>
+          </div>
+
+          <div class="games-section">
+            <div class="panel-title" style="margin-bottom:14px;">
+              <span data-i18n="games_available_title">ألعاب متاحة للشحن الفوري</span>
+              <button class="ghost-btn" id="addFolderBtn" data-i18n="share_game_btn">+ شارك لعبة من جهازك</button>
+            </div>
+            <div class="games-scroll" id="peerGamesList">
+              <p class="empty-hint" data-i18n="empty_no_peer_games">لما جهاز تاني يشارك لعبة، هتظهر هنا.</p>
+            </div>
+          </div>
+
+          <div class="games-section">
+            <div class="panel-title" style="margin-bottom:14px;"><span data-i18n="my_games_title">الألعاب اللي بتشاركها</span></div>
+            <div class="games-scroll" id="myGamesList">
+              <p class="empty-hint" data-i18n="empty_no_my_games">لسه مشاركتش أي لعبة.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: CHAT + TRANSFER -->
+      <section class="screen" id="screen-chat">
+        <div class="chat-grid">
+          <div class="chat-panel">
+            <div class="chat-panel-header">
+              <div class="panel-title" style="margin-bottom:0;" data-i18n="chat_title">الرسائل</div>
+              <div class="chat-peer-actions" id="chatPeerActions" style="display:none;">
+                <button class="danger-ghost-btn" id="reportPeerBtn" data-i18n="report_btn">إبلاغ</button>
+                <button class="danger-ghost-btn" id="blockPeerBtn" data-i18n="block_btn">حظر</button>
+              </div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+              <p class="empty-hint" data-i18n="chat_select_hint">اختار جهاز من الرادار عشان تبدأ محادثة.</p>
+            </div>
+            <div class="chat-input-row">
+              <input type="text" id="chatInput" data-i18n-placeholder="chat_input_placeholder" placeholder="اكتب رسالة...">
+              <button id="chatSendBtn" data-i18n="send_btn">إرسال</button>
+            </div>
+          </div>
+          <div class="transfer-panel">
+            <div class="panel-title" data-i18n="transfer_title">النقل الحالي</div>
+            <div id="activeTransfer">
+              <p class="empty-hint" data-i18n="no_active_transfer">مفيش نقل شغال دلوقتي.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: WALLET -->
+      <section class="screen" id="screen-wallet">
+        <div class="wallet-grid">
+          <div class="wallet-card">
+            <div class="panel-title" data-i18n="subscription_status_title">حالة الاشتراك</div>
+            <div class="trial-countdown" id="trialCountdown">—</div>
+            <div class="share-points">
+              <span class="label" data-i18n="share_points_label">نقاط المشاركة</span>
+              <span class="value" id="sharePointsValue">0</span>
+            </div>
+          </div>
+
+          <div class="activation-card">
+            <div class="panel-title" data-i18n="activation_title">تفعيل الاشتراك</div>
+            <div class="price-tag" id="priceTag">100 جنيه / شهريًا</div>
+            <input type="text" id="activationCodeInput" data-i18n-placeholder="activation_placeholder" placeholder="مثال: M-8F2K9Q-A1B2C3D4" class="mono">
+            <button id="activateBtn" data-i18n="activate_btn">تفعيل</button>
+            <p id="activationMessage" class="activation-message"></p>
+            <div class="wallet-numbers">
+              <div class="panel-title" style="margin-top:18px;" data-i18n="wallet_transfer_title">للاشتراك حوّل على</div>
+              <div class="wallet-number mono" id="walletNumber">•••••••••••</div>
+              <button class="ghost-btn" id="copyWalletNumberBtn" type="button" data-i18n="copy_number_btn">نسخ الرقم</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lock overlay shown when trial expires and no valid code is active -->
+        <div class="lock-overlay" id="lockOverlay">
+          <div class="lock-box">
+            <div class="lock-title" data-i18n="lock_title">انتهت الفترة التجريبية</div>
+            <p><span data-i18n="lock_desc_prefix">لتفعيل الخدمة والاستمرار، اشترك بـ</span> <strong id="lockPriceTag">100 جنيه شهريًا</strong> <span data-i18n="lock_desc_suffix">وأدخل كود التفعيل.</span></p>
+            <input type="text" id="lockActivationInput" data-i18n-placeholder="activation_placeholder" placeholder="كود التفعيل" class="mono">
+            <button id="lockActivateBtn" data-i18n="lock_activate_btn">تفعيل الآن</button>
+            <p id="lockActivationMessage" class="activation-message"></p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Blocked devices modal -->
+  <div class="modal-overlay" id="blockedModalOverlay">
+    <div class="modal-box">
+      <div class="panel-title" data-i18n="blocked_modal_title">الأجهزة المحظورة</div>
+      <div id="blockedList"><p class="empty-hint" data-i18n="empty_no_blocked">مفيش أجهزة محظورة.</p></div>
+      <button class="ghost-btn" id="closeBlockedModalBtn" style="width:100%; margin-top:14px;" data-i18n="close_btn">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Report modal -->
+  <div class="modal-overlay" id="reportModalOverlay">
+    <div class="modal-box">
+      <div class="panel-title" data-i18n="report_modal_title">الإبلاغ عن جهاز</div>
+      <p class="empty-hint" style="padding:0 0 12px;" data-i18n="report_modal_desc">هيتسجل البلاغ على جهازك، والجهاز هيتحظر تلقائيًا معاه.</p>
+      <textarea id="reportReasonInput" data-i18n-placeholder="report_reason_placeholder" placeholder="سبب الإبلاغ (اختياري)" rows="3"></textarea>
+      <button id="submitReportBtn" data-i18n="submit_report_btn">إرسال البلاغ والحظر</button>
+      <button class="ghost-btn" id="cancelReportBtn" style="width:100%; margin-top:8px;" data-i18n="cancel_btn">إلغاء</button>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
